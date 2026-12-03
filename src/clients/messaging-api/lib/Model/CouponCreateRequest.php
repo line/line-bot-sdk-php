@@ -46,7 +46,7 @@ use \LINE\Clients\MessagingApi\ObjectSerializer;
  * CouponCreateRequest Class Doc Comment
  *
  * @category Class
- * @description Request object for creating a coupon. Contains all configurable coupon properties.
+ * @description Request object for creating a coupon. Contains all configurable coupon properties. Specify the coupon period using one of these patterns: - endTimestamp - acquireEndTimestamp with expirationDay - expirationDay only - no period fields
  * @package  LINE\Clients\MessagingApi
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
@@ -74,6 +74,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         'couponCode' => 'string',
         'description' => 'string',
         'endTimestamp' => 'int',
+        'acquireEndTimestamp' => 'int',
+        'expirationDay' => 'int',
         'imageUrl' => 'string',
         'maxUseCountPerTicket' => 'int',
         'startTimestamp' => 'int',
@@ -97,6 +99,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         'couponCode' => null,
         'description' => null,
         'endTimestamp' => 'int64',
+        'acquireEndTimestamp' => 'int64',
+        'expirationDay' => 'int32',
         'imageUrl' => null,
         'maxUseCountPerTicket' => 'int32',
         'startTimestamp' => 'int64',
@@ -118,6 +122,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         'couponCode' => false,
         'description' => false,
         'endTimestamp' => false,
+        'acquireEndTimestamp' => false,
+        'expirationDay' => false,
         'imageUrl' => false,
         'maxUseCountPerTicket' => false,
         'startTimestamp' => false,
@@ -219,6 +225,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         'couponCode' => 'couponCode',
         'description' => 'description',
         'endTimestamp' => 'endTimestamp',
+        'acquireEndTimestamp' => 'acquireEndTimestamp',
+        'expirationDay' => 'expirationDay',
         'imageUrl' => 'imageUrl',
         'maxUseCountPerTicket' => 'maxUseCountPerTicket',
         'startTimestamp' => 'startTimestamp',
@@ -240,6 +248,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         'couponCode' => 'setCouponCode',
         'description' => 'setDescription',
         'endTimestamp' => 'setEndTimestamp',
+        'acquireEndTimestamp' => 'setAcquireEndTimestamp',
+        'expirationDay' => 'setExpirationDay',
         'imageUrl' => 'setImageUrl',
         'maxUseCountPerTicket' => 'setMaxUseCountPerTicket',
         'startTimestamp' => 'setStartTimestamp',
@@ -261,6 +271,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         'couponCode' => 'getCouponCode',
         'description' => 'getDescription',
         'endTimestamp' => 'getEndTimestamp',
+        'acquireEndTimestamp' => 'getAcquireEndTimestamp',
+        'expirationDay' => 'getExpirationDay',
         'imageUrl' => 'getImageUrl',
         'maxUseCountPerTicket' => 'getMaxUseCountPerTicket',
         'startTimestamp' => 'getStartTimestamp',
@@ -427,6 +439,8 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         $this->setIfExists('couponCode', $data ?? [], null);
         $this->setIfExists('description', $data ?? [], null);
         $this->setIfExists('endTimestamp', $data ?? [], null);
+        $this->setIfExists('acquireEndTimestamp', $data ?? [], null);
+        $this->setIfExists('expirationDay', $data ?? [], null);
         $this->setIfExists('imageUrl', $data ?? [], null);
         $this->setIfExists('maxUseCountPerTicket', $data ?? [], null);
         $this->setIfExists('startTimestamp', $data ?? [], null);
@@ -475,9 +489,14 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
             $invalidProperties[] = "invalid value for 'description', the character length must be bigger than or equal to 0.";
         }
 
-        if ($this->container['endTimestamp'] === null) {
-            $invalidProperties[] = "'endTimestamp' can't be null";
+        if (!is_null($this->container['expirationDay']) && ($this->container['expirationDay'] > 365)) {
+            $invalidProperties[] = "invalid value for 'expirationDay', must be smaller than or equal to 365.";
         }
+
+        if (!is_null($this->container['expirationDay']) && ($this->container['expirationDay'] < 1)) {
+            $invalidProperties[] = "invalid value for 'expirationDay', must be bigger than or equal to 1.";
+        }
+
         if ($this->container['maxUseCountPerTicket'] === null) {
             $invalidProperties[] = "'maxUseCountPerTicket' can't be null";
         }
@@ -664,7 +683,7 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
     /**
      * Gets endTimestamp
      *
-     * @return int
+     * @return int|null
      */
     public function getEndTimestamp()
     {
@@ -674,7 +693,7 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
     /**
      * Sets endTimestamp
      *
-     * @param int $endTimestamp Coupon expiration time (epoch seconds). Coupon cannot be used after this time.
+     * @param int|null $endTimestamp End time for coupon acquisition and usage (epoch seconds). Users can acquire and use the coupon until this time. Do not specify with acquireEndTimestamp or expirationDay.
      *
      * @return self
      */
@@ -684,6 +703,68 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
             throw new \InvalidArgumentException('non-nullable endTimestamp cannot be null');
         }
         $this->container['endTimestamp'] = $endTimestamp;
+
+        return $this;
+    }
+
+    /**
+     * Gets acquireEndTimestamp
+     *
+     * @return int|null
+     */
+    public function getAcquireEndTimestamp()
+    {
+        return $this->container['acquireEndTimestamp'];
+    }
+
+    /**
+     * Sets acquireEndTimestamp
+     *
+     * @param int|null $acquireEndTimestamp End time for coupon acquisition (epoch seconds). Acquisition has no end time when this field is omitted. Specify with expirationDay, and do not specify with endTimestamp.
+     *
+     * @return self
+     */
+    public function setAcquireEndTimestamp($acquireEndTimestamp)
+    {
+        if (is_null($acquireEndTimestamp)) {
+            throw new \InvalidArgumentException('non-nullable acquireEndTimestamp cannot be null');
+        }
+        $this->container['acquireEndTimestamp'] = $acquireEndTimestamp;
+
+        return $this;
+    }
+
+    /**
+     * Gets expirationDay
+     *
+     * @return int|null
+     */
+    public function getExpirationDay()
+    {
+        return $this->container['expirationDay'];
+    }
+
+    /**
+     * Sets expirationDay
+     *
+     * @param int|null $expirationDay Number of days a ticket remains usable after acquisition. The ticket expires at the end of the day this many days after it is acquired.
+     *
+     * @return self
+     */
+    public function setExpirationDay($expirationDay)
+    {
+        if (is_null($expirationDay)) {
+            throw new \InvalidArgumentException('non-nullable expirationDay cannot be null');
+        }
+
+        if (($expirationDay > 365)) {
+            throw new \InvalidArgumentException('invalid value for $expirationDay when calling CouponCreateRequest., must be smaller than or equal to 365.');
+        }
+        if (($expirationDay < 1)) {
+            throw new \InvalidArgumentException('invalid value for $expirationDay when calling CouponCreateRequest., must be bigger than or equal to 1.');
+        }
+
+        $this->container['expirationDay'] = $expirationDay;
 
         return $this;
     }
@@ -1062,6 +1143,12 @@ class CouponCreateRequest implements ModelInterface, ArrayAccess, \JsonSerializa
         }
         if (isset($data['endTimestamp'])) {
             $instance->setendTimestamp($data['endTimestamp']);
+        }
+        if (isset($data['acquireEndTimestamp'])) {
+            $instance->setacquireEndTimestamp($data['acquireEndTimestamp']);
+        }
+        if (isset($data['expirationDay'])) {
+            $instance->setexpirationDay($data['expirationDay']);
         }
         if (isset($data['imageUrl'])) {
             $instance->setimageUrl($data['imageUrl']);
