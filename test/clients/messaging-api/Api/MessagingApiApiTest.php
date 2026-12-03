@@ -43,6 +43,7 @@ use LINE\Clients\MessagingApi\Model\RichMenuSize;
 use LINE\Clients\MessagingApi\Model\URIAction;
 use Mockery;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\UriInterface;
 
@@ -99,10 +100,29 @@ class MessagingApiApiTest extends TestCase
         $this->assertEquals("yANU9IA..", $followers->getNext());
     }
 
-    public function testCreateCoupon(): void
+    public static function couponPeriodProvider(): array
     {
-        $startTimestamp = time();
-        $endTimestamp = $startTimestamp + 3600;
+        return [
+            'shared acquisition and usage deadline' => [
+                ['endTimestamp' => 1700003600],
+                '"endTimestamp": 1700003600,'
+            ],
+            'acquisition deadline and ticket expiration' => [
+                ['acquireEndTimestamp' => 1700003600, 'expirationDay' => 7],
+                '"acquireEndTimestamp": 1700003600, "expirationDay": 7,'
+            ],
+            'ticket expiration without acquisition deadline' => [
+                ['expirationDay' => 7],
+                '"expirationDay": 7,'
+            ],
+            'no period fields' => [[], ''],
+        ];
+    }
+
+    #[DataProvider('couponPeriodProvider')]
+    public function testCreateCoupon(array $period, string $expectedPeriodFields): void
+    {
+        $startTimestamp = 1700000000;
 
         $expectedRequestBody = <<<JSON
         {
@@ -114,7 +134,7 @@ class MessagingApiApiTest extends TestCase
             "barcodeImageUrl": "https://example.com/barcode.png",
             "couponCode": "UNIQUECODE123",
             "description": "Test coupon description",
-            "endTimestamp": $endTimestamp,
+            $expectedPeriodFields
             "imageUrl": "https://example.com/image.png",
             "maxUseCountPerTicket": 1,
             "startTimestamp": $startTimestamp,
@@ -141,7 +161,6 @@ class MessagingApiApiTest extends TestCase
             'barcodeImageUrl' => 'https://example.com/barcode.png',
             'couponCode' => 'UNIQUECODE123',
             'description' => 'Test coupon description',
-            'endTimestamp' => $endTimestamp,
             'imageUrl' => 'https://example.com/image.png',
             'maxUseCountPerTicket' => 1,
             'startTimestamp' => $startTimestamp,
@@ -156,7 +175,7 @@ class MessagingApiApiTest extends TestCase
             ]),
             'visibility' => 'PUBLIC',
             'timezone' => 'ASIA_TOKYO'
-        ]);
+        ] + $period);
 
         $contentType = 'application/json';
         $expectedResponseBody = [
@@ -219,10 +238,22 @@ class MessagingApiApiTest extends TestCase
         $api->closeCoupon($couponId, $contentType);
     }
 
-    public function testGetCouponDetail(): void
+    public static function couponResponsePeriodProvider(): array
+    {
+        return [
+            'acquisition deadline and ticket expiration' => [1700003600, 7],
+            'unlimited acquisition and ticket expiration' => [null, 7],
+            'no acquisition deadline or ticket expiration' => [null, null],
+        ];
+    }
+
+    #[DataProvider('couponResponsePeriodProvider')]
+    public function testGetCouponDetail(?int $acquireEndTimestamp, ?int $expirationDay): void
     {
         $couponId = 'testCouponId';
         $contentType = 'application/json';
+        $acquireEndTimestampJson = json_encode($acquireEndTimestamp);
+        $expirationDayJson = json_encode($expirationDay);
         $expectedResponseBody = <<<JSON
         {
             "acquisitionCondition": {
@@ -231,7 +262,9 @@ class MessagingApiApiTest extends TestCase
             "barcodeImageUrl": "https://example.com/barcode.png",
             "couponCode": "UNIQUECODE123",
             "description": "Test coupon description",
-            "endTimestamp": 1700000000,
+            "endTimestamp": 1700608400,
+            "acquireEndTimestamp": $acquireEndTimestampJson,
+            "expirationDay": $expirationDayJson,
             "imageUrl": "https://example.com/image.png",
             "maxAcquireCount": 100,
             "maxUseCountPerTicket": 1,
@@ -281,7 +314,9 @@ class MessagingApiApiTest extends TestCase
         $this->assertEquals('https://example.com/barcode.png', $response->getBarcodeImageUrl());
         $this->assertEquals('UNIQUECODE123', $response->getCouponCode());
         $this->assertEquals('Test coupon description', $response->getDescription());
-        $this->assertEquals(1700000000, $response->getEndTimestamp());
+        $this->assertEquals(1700608400, $response->getEndTimestamp());
+        $this->assertSame($acquireEndTimestamp, $response->getAcquireEndTimestamp());
+        $this->assertSame($expirationDay, $response->getExpirationDay());
         $this->assertEquals('https://example.com/image.png', $response->getImageUrl());
         $this->assertEquals(100, $response->getMaxAcquireCount());
         $this->assertEquals(1, $response->getMaxUseCountPerTicket());
