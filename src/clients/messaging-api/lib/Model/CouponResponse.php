@@ -74,6 +74,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         'couponCode' => 'string',
         'description' => 'string',
         'endTimestamp' => 'int',
+        'acquireEndTimestamp' => 'int',
+        'expirationDay' => 'int',
         'imageUrl' => 'string',
         'maxAcquireCount' => 'int',
         'maxUseCountPerTicket' => 'int',
@@ -102,6 +104,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         'couponCode' => null,
         'description' => null,
         'endTimestamp' => 'int64',
+        'acquireEndTimestamp' => 'int64',
+        'expirationDay' => 'int32',
         'imageUrl' => 'uri',
         'maxAcquireCount' => 'int64',
         'maxUseCountPerTicket' => 'int32',
@@ -128,6 +132,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         'couponCode' => false,
         'description' => false,
         'endTimestamp' => false,
+        'acquireEndTimestamp' => true,
+        'expirationDay' => true,
         'imageUrl' => false,
         'maxAcquireCount' => false,
         'maxUseCountPerTicket' => false,
@@ -234,6 +240,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         'couponCode' => 'couponCode',
         'description' => 'description',
         'endTimestamp' => 'endTimestamp',
+        'acquireEndTimestamp' => 'acquireEndTimestamp',
+        'expirationDay' => 'expirationDay',
         'imageUrl' => 'imageUrl',
         'maxAcquireCount' => 'maxAcquireCount',
         'maxUseCountPerTicket' => 'maxUseCountPerTicket',
@@ -260,6 +268,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         'couponCode' => 'setCouponCode',
         'description' => 'setDescription',
         'endTimestamp' => 'setEndTimestamp',
+        'acquireEndTimestamp' => 'setAcquireEndTimestamp',
+        'expirationDay' => 'setExpirationDay',
         'imageUrl' => 'setImageUrl',
         'maxAcquireCount' => 'setMaxAcquireCount',
         'maxUseCountPerTicket' => 'setMaxUseCountPerTicket',
@@ -286,6 +296,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         'couponCode' => 'getCouponCode',
         'description' => 'getDescription',
         'endTimestamp' => 'getEndTimestamp',
+        'acquireEndTimestamp' => 'getAcquireEndTimestamp',
+        'expirationDay' => 'getExpirationDay',
         'imageUrl' => 'getImageUrl',
         'maxAcquireCount' => 'getMaxAcquireCount',
         'maxUseCountPerTicket' => 'getMaxUseCountPerTicket',
@@ -476,6 +488,8 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('couponCode', $data ?? [], null);
         $this->setIfExists('description', $data ?? [], null);
         $this->setIfExists('endTimestamp', $data ?? [], null);
+        $this->setIfExists('acquireEndTimestamp', $data ?? [], null);
+        $this->setIfExists('expirationDay', $data ?? [], null);
         $this->setIfExists('imageUrl', $data ?? [], null);
         $this->setIfExists('maxAcquireCount', $data ?? [], null);
         $this->setIfExists('maxUseCountPerTicket', $data ?? [], null);
@@ -517,6 +531,14 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     public function listInvalidProperties()
     {
         $invalidProperties = [];
+
+        if (!is_null($this->container['expirationDay']) && ($this->container['expirationDay'] > 365)) {
+            $invalidProperties[] = "invalid value for 'expirationDay', must be smaller than or equal to 365.";
+        }
+
+        if (!is_null($this->container['expirationDay']) && ($this->container['expirationDay'] < 1)) {
+            $invalidProperties[] = "invalid value for 'expirationDay', must be bigger than or equal to 1.";
+        }
 
         $allowedValues = $this->getVisibilityAllowableValues();
         if (!is_null($this->container['visibility']) && !in_array($this->container['visibility'], $allowedValues, true)) {
@@ -681,7 +703,7 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets endTimestamp
      *
-     * @param int|null $endTimestamp Coupon expiration time (epoch seconds). Coupon cannot be used after this time.
+     * @param int|null $endTimestamp End time for coupon usage (epoch seconds). Contains the endTimestamp specified at creation, or a future timestamp when endTimestamp was omitted.
      *
      * @return self
      */
@@ -691,6 +713,82 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable endTimestamp cannot be null');
         }
         $this->container['endTimestamp'] = $endTimestamp;
+
+        return $this;
+    }
+
+    /**
+     * Gets acquireEndTimestamp
+     *
+     * @return int|null
+     */
+    public function getAcquireEndTimestamp()
+    {
+        return $this->container['acquireEndTimestamp'];
+    }
+
+    /**
+     * Sets acquireEndTimestamp
+     *
+     * @param int|null $acquireEndTimestamp End time for coupon acquisition (epoch seconds). Null when acquisition has no end time.
+     *
+     * @return self
+     */
+    public function setAcquireEndTimestamp($acquireEndTimestamp)
+    {
+        if (is_null($acquireEndTimestamp)) {
+            array_push($this->openAPINullablesSetToNull, 'acquireEndTimestamp');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('acquireEndTimestamp', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['acquireEndTimestamp'] = $acquireEndTimestamp;
+
+        return $this;
+    }
+
+    /**
+     * Gets expirationDay
+     *
+     * @return int|null
+     */
+    public function getExpirationDay()
+    {
+        return $this->container['expirationDay'];
+    }
+
+    /**
+     * Sets expirationDay
+     *
+     * @param int|null $expirationDay Number of days a ticket remains usable after acquisition. Null when the coupon does not expire based on the ticket acquisition date.
+     *
+     * @return self
+     */
+    public function setExpirationDay($expirationDay)
+    {
+        if (is_null($expirationDay)) {
+            array_push($this->openAPINullablesSetToNull, 'expirationDay');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('expirationDay', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+
+        if (!is_null($expirationDay) && ($expirationDay > 365)) {
+            throw new \InvalidArgumentException('invalid value for $expirationDay when calling CouponResponse., must be smaller than or equal to 365.');
+        }
+        if (!is_null($expirationDay) && ($expirationDay < 1)) {
+            throw new \InvalidArgumentException('invalid value for $expirationDay when calling CouponResponse., must be bigger than or equal to 1.');
+        }
+
+        $this->container['expirationDay'] = $expirationDay;
 
         return $this;
     }
@@ -1195,6 +1293,12 @@ class CouponResponse implements ModelInterface, ArrayAccess, \JsonSerializable
         }
         if (isset($data['endTimestamp'])) {
             $instance->setendTimestamp($data['endTimestamp']);
+        }
+        if (isset($data['acquireEndTimestamp'])) {
+            $instance->setacquireEndTimestamp($data['acquireEndTimestamp']);
+        }
+        if (isset($data['expirationDay'])) {
+            $instance->setexpirationDay($data['expirationDay']);
         }
         if (isset($data['imageUrl'])) {
             $instance->setimageUrl($data['imageUrl']);
