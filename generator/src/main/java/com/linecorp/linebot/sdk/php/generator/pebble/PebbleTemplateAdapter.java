@@ -21,7 +21,6 @@ public class PebbleTemplateAdapter extends AbstractTemplatingEngineAdapter {
         .loader(new ClasspathLoader())
         .extension(new PhpPebbleExtension())
         // Pebble 4.2 requires explicit access to OpenAPI metadata getters.
-        // https://github.com/line/line-bot-sdk-php/pull/914
         .methodAccessValidator(AllowlistMethodAccessValidator.builder()
             .allowDefaults()
             .allowPackages("org.openapitools.codegen")
