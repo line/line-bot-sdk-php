@@ -1,6 +1,7 @@
 package com.linecorp.linebot.sdk.php.generator.pebble;
 
 import io.pebbletemplates.pebble.PebbleEngine;
+import io.pebbletemplates.pebble.attributes.methodaccess.AllowlistMethodAccessValidator;
 import io.pebbletemplates.pebble.loader.ClasspathLoader;
 import org.openapitools.codegen.api.AbstractTemplatingEngineAdapter;
 import org.openapitools.codegen.api.TemplatingExecutor;
@@ -19,6 +20,11 @@ public class PebbleTemplateAdapter extends AbstractTemplatingEngineAdapter {
         .strictVariables(false)
         .loader(new ClasspathLoader())
         .extension(new PhpPebbleExtension())
+        // Pebble 4.2 requires explicit access to OpenAPI metadata getters.
+        .methodAccessValidator(AllowlistMethodAccessValidator.builder()
+            .allowDefaults()
+            .allowPackages("org.openapitools.codegen")
+            .build())
         .build();
 
     public PebbleTemplateAdapter() {
